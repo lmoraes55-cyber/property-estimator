@@ -5,16 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AssetIntelLogo from "@/components/AssetIntelLogo";
 import AuthBackground from "@/components/AuthBackground";
 import { createClient } from "@/lib/supabase/client";
-
-const C = {
-  bg: "#F7F9F8",
-  green: "#1B5E4A",
-  bronze: "#B88A44",
-  border: "#E2E8E5",
-  text: "#2A2A2A",
-  muted: "#4E5D56",
-  error: "#C0392B",
-};
+import { colors } from "@/lib/colors";
 
 function LoginForm() {
   const router = useRouter();
@@ -82,9 +73,10 @@ function LoginForm() {
         style={{
           width: "100%",
           maxWidth: 420,
-          background: "#fff",
-          borderRadius: 16,
-          boxShadow: "0 4px 32px rgba(0,0,0,0.08)",
+          background: colors.bgSection,
+          border: `1px solid ${colors.border}`,
+          borderRadius: 20,
+          boxShadow: colors.shadowMd,
           padding: "40px 36px",
         }}
       >
@@ -93,17 +85,18 @@ function LoginForm() {
         </div>
         <h1
           style={{
-            fontFamily: "var(--font-display), ui-sans-serif, system-ui, sans-serif",
-            fontSize: 22,
+            fontFamily: "Georgia, serif",
+            fontSize: 23,
             fontWeight: 600,
-            color: C.text,
+            color: colors.textMain,
             textAlign: "center",
+            letterSpacing: "-0.01em",
             marginBottom: 6,
           }}
         >
           Sign in to AssetIntel
         </h1>
-        <p style={{ textAlign: "center", color: C.muted, fontSize: 14, marginBottom: 28 }}>
+        <p style={{ textAlign: "center", color: colors.textMuted, fontSize: 14, marginBottom: 28 }}>
           Dubai property intelligence
         </p>
 
@@ -112,9 +105,9 @@ function LoginForm() {
             style={{
               background: "#FEF2F2",
               border: "1px solid #FECACA",
-              borderRadius: 8,
+              borderRadius: 12,
               padding: "12px 16px",
-              color: C.error,
+              color: colors.error,
               fontSize: 14,
               marginBottom: 20,
             }}
@@ -128,7 +121,7 @@ function LoginForm() {
             style={{
               background: "#F0FDF4",
               border: "1px solid #BBF7D0",
-              borderRadius: 8,
+              borderRadius: 12,
               padding: "12px 16px",
               color: "#166534",
               fontSize: 14,
@@ -146,12 +139,12 @@ function LoginForm() {
           style={{
             width: "100%",
             padding: "11px 16px",
-            background: "#fff",
-            border: `1.5px solid ${C.border}`,
-            borderRadius: 8,
+            background: colors.bgSection,
+            border: `1.5px solid ${colors.border}`,
+            borderRadius: 12,
             fontSize: 14,
             fontWeight: 600,
-            color: C.text,
+            color: colors.textMain,
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -171,14 +164,14 @@ function LoginForm() {
 
         {/* Divider */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
-          <div style={{ flex: 1, height: 1, background: C.border }} />
-          <span style={{ fontSize: 12, color: C.muted }}>or sign in with email</span>
-          <div style={{ flex: 1, height: 1, background: C.border }} />
+          <div style={{ flex: 1, height: 1, background: colors.border }} />
+          <span style={{ fontSize: 11, color: colors.textLight, textTransform: "uppercase", letterSpacing: "0.06em" }}>or sign in with email</span>
+          <div style={{ flex: 1, height: 1, background: colors.border }} />
         </div>
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.text, marginBottom: 6 }}>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: colors.textMain, marginBottom: 6 }}>
               Email address
             </label>
             <input
@@ -188,19 +181,19 @@ function LoginForm() {
               required
               style={{
                 width: "100%",
-                padding: "10px 14px",
-                border: `1px solid ${C.border}`,
-                borderRadius: 8,
+                padding: "11px 14px",
+                border: `1px solid ${colors.border}`,
+                borderRadius: 12,
                 fontSize: 15,
-                color: C.text,
-                background: "#FFFFFF",
+                color: colors.textMain,
+                background: colors.bgSection,
                 outline: "none",
                 boxSizing: "border-box",
               }}
             />
           </div>
           <div style={{ marginBottom: 8 }}>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.text, marginBottom: 6 }}>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: colors.textMain, marginBottom: 6 }}>
               Password
             </label>
             <input
@@ -210,12 +203,12 @@ function LoginForm() {
               required
               style={{
                 width: "100%",
-                padding: "10px 14px",
-                border: `1px solid ${C.border}`,
-                borderRadius: 8,
+                padding: "11px 14px",
+                border: `1px solid ${colors.border}`,
+                borderRadius: 12,
                 fontSize: 15,
-                color: C.text,
-                background: "#FFFFFF",
+                color: colors.textMain,
+                background: colors.bgSection,
                 outline: "none",
                 boxSizing: "border-box",
               }}
@@ -228,7 +221,7 @@ function LoginForm() {
               style={{
                 background: "none",
                 border: "none",
-                color: C.bronze,
+                color: colors.secondary,
                 fontSize: 13,
                 cursor: "pointer",
                 textDecoration: "underline",
@@ -243,14 +236,15 @@ function LoginForm() {
             disabled={loading}
             style={{
               width: "100%",
-              padding: "12px",
-              background: loading ? "#ccc" : C.green,
+              padding: "13px",
+              background: loading ? colors.border : `linear-gradient(135deg, ${colors.primary}, ${colors.primaryHover})`,
               color: "#fff",
               border: "none",
-              borderRadius: 8,
+              borderRadius: 12,
               fontSize: 15,
               fontWeight: 600,
               cursor: loading ? "not-allowed" : "pointer",
+              boxShadow: loading ? "none" : "0 8px 20px rgba(27,94,74,0.22)",
               marginBottom: 20,
             }}
           >
@@ -258,9 +252,9 @@ function LoginForm() {
           </button>
         </form>
 
-        <p style={{ textAlign: "center", fontSize: 14, color: C.muted }}>
+        <p style={{ textAlign: "center", fontSize: 14, color: colors.textMuted }}>
           Don&apos;t have an account?{" "}
-          <a href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: C.green, fontWeight: 500, textDecoration: "none" }}>
+          <a href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: colors.primary, fontWeight: 500, textDecoration: "none" }}>
             Create account
           </a>
         </p>
