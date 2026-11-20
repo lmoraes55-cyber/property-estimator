@@ -85,7 +85,7 @@ function LoginForm() {
         </div>
         <h1
           style={{
-            fontFamily: "Georgia, serif",
+            fontFamily: "var(--font-display), ui-sans-serif, system-ui, sans-serif",
             fontSize: 23,
             fontWeight: 600,
             color: colors.textMain,
@@ -107,7 +107,7 @@ function LoginForm() {
               border: "1px solid #FECACA",
               borderRadius: 12,
               padding: "12px 16px",
-              color: colors.error,
+              color: "#C0392B",
               fontSize: 14,
               marginBottom: 20,
             }}
