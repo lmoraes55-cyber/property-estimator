@@ -6,12 +6,18 @@ import { createServiceClient } from "@/lib/supabase/service";
 export const dynamic = "force-dynamic";
 export const maxDuration = 280;
 
-// Weekly refresh — the ONLY place in the app allowed to query DDA for 2026
-// handover data. Pulls every ACTIVE or PENDING DLD project with a 2026
-// project_end_date and upserts into dld_2026_handovers (FINISHED/CANCELLED/
-// NOT_STARTED/CONDITIONAL_ACTIVATING excluded). Replaces the earlier
-// hand-curated/Bayut-scraped static list (data/dubai-2026-handovers.ts) —
-// confirmed 2026-08-14: DLD has ~250+ real projects vs. 38 scraped ones.
+// Weekly refresh — the ONLY place in the app allowed to query DDA for upcoming
+// handover data. Pulls every ACTIVE or PENDING DLD project with a project_end_date
+// in the current or next calendar year (originally hardcoded to "2026" only —
+// generalized 2026-12-14 so the table doesn't silently empty out once the
+// calendar crosses into next year) and upserts into dld_2026_handovers
+// (FINISHED/CANCELLED/NOT_STARTED/CONDITIONAL_ACTIVATING excluded, and any row
+// whose project_end_date has already passed — this table should only ever show
+// genuinely upcoming handovers). Table/type names keep the "2026" in them for
+// now rather than a disruptive rename; the data itself is no longer year-locked.
+// Replaces the earlier hand-curated/Bayut-scraped static list
+// (data/dubai-2026-handovers.ts) — confirmed 2026-08-14: DLD has ~250+ real
+// projects vs. 38 scraped ones.
 //
 // project_end_date (not completion_date) is the reliable target-handover field —
 // completion_date can carry a stale historical value unrelated to the current
@@ -114,17 +120,29 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { results } = await ddaQuery<DLDProjectRow>({
-      entity: "dld", dataset: "dld_projects-open-api",
-      filters: { project_status: "ACTIVE" },
-      likeFilters: { project_end_date: "2026%" },
-      pageSize: 1000,
-      columns: ["project_id", "master_project_en", "area_name_en", "project_status", "percent_completed", "project_end_date", "no_of_units", "no_of_buildings"],
-    });
+    // Rolling two-year window (current year + next) instead of a hardcoded "2026" —
+    // the table would otherwise silently empty out once we cross into next year.
+    // likeFilters only supports one value per column, so this is two queries merged.
+    const thisYear = new Date().getUTCFullYear();
+    const years = [thisYear, thisYear + 1];
+    const resultsByYear = await Promise.all(
+      years.map(y => ddaQuery<DLDProjectRow>({
+        entity: "dld", dataset: "dld_projects-open-api",
+        filters: { project_status: "ACTIVE" },
+        likeFilters: { project_end_date: `${y}%` },
+        pageSize: 1000,
+        columns: ["project_id", "master_project_en", "area_name_en", "project_status", "percent_completed", "project_end_date", "no_of_units", "no_of_buildings"],
+      }))
+    );
+    const byId = new Map<number, DLDProjectRow>();
+    for (const { results } of resultsByYear) for (const r of results) byId.set(r.project_id, r);
+    const results = [...byId.values()];
 
+    const todayStr = new Date().toISOString().slice(0, 10);
     const validRows = results
       .filter(r => r.project_status === "ACTIVE" || r.project_status === "PENDING") // DDA doesn't reliably honor the filters query for this combo — see comment above
-      .filter(r => r.area_name_en); // area_name_en not null, per table constraint
+      .filter(r => r.area_name_en) // area_name_en not null, per table constraint
+      .filter(r => !r.project_end_date || r.project_end_date >= todayStr); // drop already-completed handovers; a table meant to show "upcoming" shouldn't carry stale past-dated rows between refreshes
 
     const supabase = createServiceClient();
 
