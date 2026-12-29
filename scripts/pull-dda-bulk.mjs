@@ -94,6 +94,10 @@ const FILTERS = [];
   // does. --since still wins if both are given.
   const sinceMonths = Number(strVal("--since-months") ?? NaN);
   const after = strVal("--after");
+  // LIKE must come first: the DDA gateway's WAF returns a 200 "Request Rejected"
+  // HTML page (not JSON) when "date >= 'X'" or "contract_id > 'X'" precedes a
+  // LIKE clause — confirmed live 2026-12-14/15. The same clauses reordered pass.
+  if (argv.includes("--residential")) FILTERS.push("property_usage_en LIKE 'Residential%'");
   if (after) FILTERS.push(`contract_id > '${after}'`);
   const since = strVal("--since");
   if (since) {
@@ -104,7 +108,6 @@ const FILTERS = [];
     c.setMonth(c.getMonth() - sinceMonths);
     FILTERS.push(`contract_start_date >= '${c.toISOString().slice(0, 10)}'`);
   }
-  if (argv.includes("--residential")) FILTERS.push("property_usage_en LIKE 'Residential%'");
   for (let i = 0; i < argv.length; i++) if (argv[i] === "--filter" && argv[i + 1]) FILTERS.push(argv[i + 1]);
 }
 

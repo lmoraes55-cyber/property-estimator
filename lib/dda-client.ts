@@ -121,14 +121,16 @@ export async function ddaQuery<T = Record<string, unknown>>(
   // Exact-match values are single-quoted so spaces are safe; LIKE patterns are
   // supplied by the caller including their own % wildcards.
   const filterExprs: string[] = [];
-  if (opts.filters) {
-    for (const [col, val] of Object.entries(opts.filters)) {
-      filterExprs.push(`${col}='${val}'`);
-    }
-  }
+  // LIKE clauses go first: the DDA firewall answers "col='x' AND col LIKE 'y%'" with a
+  // 200 "Request Rejected" HTML page; the reverse order passes.
   if (opts.likeFilters) {
     for (const [col, val] of Object.entries(opts.likeFilters)) {
       filterExprs.push(`${col} LIKE '${val}'`);
+    }
+  }
+  if (opts.filters) {
+    for (const [col, val] of Object.entries(opts.filters)) {
+      filterExprs.push(`${col}='${val}'`);
     }
   }
   if (filterExprs.length) url.searchParams.set("filter", filterExprs.join(" AND "));

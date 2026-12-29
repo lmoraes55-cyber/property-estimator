@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 280;
+export const preferredRegion = "dxb1"; // DDA is UAE-restricted, same as the other DDA routes
 
 // Weekly refresh — the ONLY place in the app allowed to query DDA for upcoming
 // handover data. Pulls every ACTIVE or PENDING DLD project with a project_end_date
