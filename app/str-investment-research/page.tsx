@@ -222,7 +222,7 @@ export default function STRInvestmentResearchPage() {
   const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/str-market-data").then(r => r.json()).then(({ data }: { data: AreaStatsRow[] }) => setAreaStats(data)).catch(() => {});
+    fetch("/api/str-market-data").then(r => r.json()).then(({ data }: { data: AreaStatsRow[] }) => setAreaStats(data ?? [])).catch(() => {});
   }, []);
 
   const results: AreaResult[] = useMemo(() => {

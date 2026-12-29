@@ -191,7 +191,7 @@ export default function STRMarketIntelPage() {
     fetch("/api/str-market-data")
       .then(r => r.json())
       .then(({ data }: { data: AreaStatsRow[] }) => {
-        setAreaStats(data);
+        setAreaStats(data ?? []);
       })
       .catch(() => {})
       .finally(() => setDataLoading(false));
@@ -201,7 +201,7 @@ export default function STRMarketIntelPage() {
     if (!openArea) return;
     fetch(`/api/str-market-data?area=${encodeURIComponent(openArea)}&months=12`)
       .then(r => r.json())
-      .then(({ data }: { data: AreaStatsRow[] }) => setTrendHistory(data))
+      .then(({ data }: { data: AreaStatsRow[] }) => setTrendHistory(data ?? []))
       .catch(() => {});
   }, [openArea]);
 

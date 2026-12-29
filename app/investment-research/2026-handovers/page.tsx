@@ -433,7 +433,7 @@ export default function HandoversPage() {
   useEffect(() => {
     fetch("/api/dld-2026-handovers")
       .then(r => r.json())
-      .then(({ data }: { data: DLD2026Handover[] }) => setAllProjects(data))
+      .then(({ data }: { data: DLD2026Handover[] }) => setAllProjects(data ?? []))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
